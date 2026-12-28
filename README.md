@@ -1,126 +1,220 @@
-# Cron Job Attendance Checker
+# Subscription Manager API
 
-A beginner-level Node.js project built to understand how Cron Jobs work and how to execute tasks automatically at scheduled intervals.
+A Node.js and MongoDB REST API to manage recurring subscriptions, track monthly expenses, and send automated renewal reminder emails.
 
-## About the Project
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4.x-black?style=flat-square&logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-green?style=flat-square&logo=mongodb)
+![JWT](https://img.shields.io/badge/Auth-JWT-blue?style=flat-square)
+![License](https://img.shields.io/badge/License-ISC-blue?style=flat-square)
 
-This project uses `node-cron` to automatically check student attendance every minute.
+## Overview
 
-- If a student's attendance is marked, it displays **Attendance Completed**.
-- If attendance is not marked, it displays **Attendance Pending**.
-- It displays the current date and time whenever the Cron Job executes.
+Subscription Manager helps users organize recurring subscriptions, monitor monthly spending, and receive automated reminders before renewal dates.
 
-## Technologies Used
+## Features
 
-- Node.js
-- JavaScript
-- node-cron
+- **Authentication:** User registration and login with bcrypt password hashing.
+- **JWT Authentication:** 15-minute access tokens and 7-day refresh tokens.
+- **Refresh Token Security:** SHA-256 hashed refresh tokens stored in MongoDB with TTL-based cleanup and logout revocation.
+- **Subscription CRUD:** Create, view, update, and cancel subscriptions.
+- **User Data Protection:** Users can access only their own subscriptions.
+- **Expense Summary:** Calculates normalized monthly spending and upcoming renewals.
+- **Automated Reminders:** Sends renewal emails 7, 3, and 1 day before renewal.
+- **Cron Scheduling:** Daily background job scheduled for 09:00 AM IST.
+- **Date Handling:** Handles billing cycles and month-end renewal dates accurately.
 
-## Concepts Learned
+## Tech Stack
 
-### 1. Cron Jobs
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | REST API framework |
+| MongoDB | Database |
+| Mongoose | ODM and schema management |
+| JWT | Authentication |
+| bcryptjs | Password hashing |
+| node-cron | Scheduled reminder jobs |
+| Nodemailer | Email delivery |
+| dotenv | Environment configuration |
 
-A Cron Job is used to execute a task automatically at a scheduled time.
-
-```js
-cron.schedule("* * * * *", () => {
-  console.log("Checking student attendance...");
-});
-```
-
-This expression runs the task every minute.
-
-### 2. Cron Expressions
-
-A Cron expression contains five fields:
+## Project Structure
 
 ```text
-* * * * *
-| | | | |
-| | | | └── Day of week
-| | | └──── Month
-| | └────── Day of month
-| └──────── Hour
-└────────── Minute
+Subscription-Manager/
+├── config/
+│   └── db.js
+├── controllers/
+│   ├── auth.controller.js
+│   └── subscription.controller.js
+├── jobs/
+│   └── reminder.job.js
+├── middleware/
+│   └── auth.middleware.js
+├── models/
+│   ├── User.js
+│   ├── RefreshToken.js
+│   └── Subscription.js
+├── routes/
+│   ├── auth.routes.js
+│   └── subscription.routes.js
+├── services/
+│   ├── auth.service.js
+│   ├── subscription.service.js
+│   └── mailer.service.js
+├── utils/
+│   ├── date.utils.js
+│   ├── emailTemplate.js
+│   └── errorHandler.js
+├── .env.example
+├── package.json
+└── server.js
 ```
 
-| Expression | Meaning |
-|---|---|
-| `* * * * *` | Every minute |
-| `*/5 * * * *` | Every 5 minutes |
-| `0 * * * *` | Every hour |
-| `0 9 * * *` | Every day at 9 AM |
+## Getting Started
 
-### 3. JavaScript forEach()
+### Prerequisites
 
-Used `forEach()` to iterate through the students array.
+- Node.js 18+
+- MongoDB or MongoDB Atlas
+- Gmail account with Google App Password
 
-```js
-students.forEach((student) => {
-  console.log(student.name);
-});
-```
-
-### 4. Conditional Statements
-
-Used `if-else` to check whether student attendance is marked.
-
-```js
-if (student.attendanceMarked === true) {
-  console.log("Attendance Completed");
-} else {
-  console.log("Attendance Pending");
-}
-```
-
-### 5. JavaScript Objects and Arrays
-
-Learned how to store student information using objects inside an array and access object properties.
-
-## Installation
-
-Clone the repository:
+### Installation
 
 ```bash
 git clone <your-repository-url>
-```
-
-Navigate to the project folder:
-
-```bash
-cd cron-job-practice
-```
-
-Install dependencies:
-
-```bash
+cd Subscription-Manager
 npm install
 ```
 
-Run the project:
+### Environment Variables
 
-```bash
-node attendance.js
+Create a `.env` file in the root directory:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_access_token_secret
+JWT_REFRESH_SECRET=your_refresh_token_secret
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_google_app_password
 ```
 
-## Learning Outcomes
+Use separate, strong secrets for access and refresh tokens.
 
-- Understanding Cron Jobs in Node.js.
-- Learning Cron expression syntax.
-- Scheduling tasks automatically.
-- Using JavaScript arrays and objects.
-- Iterating through arrays using `forEach()`.
-- Applying `if-else` conditions.
-- Displaying the current date and time.
+### Run the Application
 
-## Future Improvements
+```bash
+# Development
+npm run dev
 
-- Integrate Nodemailer to send email reminders.
-- Store student attendance in MongoDB.
-- Prevent duplicate reminder notifications.
-- Build an attendance management API using Express.js.
+# Production
+npm start
+```
 
----
+## API Documentation
 
-**Project Type:** Backend Learning Project  
-**Purpose:** Learning scheduled task automation using Node.js and node-cron.
+Base URL: `http://localhost:5000`
+
+### Authentication
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| GET | `/health` | Check server status | Public |
+| POST | `/api/auth/register` | Register user | Public |
+| POST | `/api/auth/login` | Login user | Public |
+| POST | `/api/auth/refresh` | Generate new access token | Public |
+| POST | `/api/auth/logout` | Revoke refresh token | Public |
+
+### Subscriptions
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| POST | `/api/subscriptions` | Create subscription | Required |
+| GET | `/api/subscriptions` | Get all subscriptions | Required |
+| GET | `/api/subscriptions/summary` | Get spending summary | Required |
+| GET | `/api/subscriptions/:id` | Get subscription details | Required |
+| PATCH | `/api/subscriptions/:id` | Update subscription | Required |
+| PATCH | `/api/subscriptions/:id/cancel` | Cancel subscription | Required |
+
+### Authentication Header
+
+Protected endpoints require an access token:
+
+```http
+Authorization: Bearer <accessToken>
+```
+
+### Example: Login
+
+**Request**
+
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+**Response**
+
+```json
+{
+  "success": true,
+  "data": {
+    "accessToken": "<access-token>",
+    "refreshToken": "<refresh-token>",
+    "user": {
+      "id": "<user-id>",
+      "name": "User",
+      "email": "user@example.com"
+    }
+  }
+}
+```
+
+### Example: Create Subscription
+
+**Request**
+
+```json
+{
+  "serviceName": "Netflix",
+  "price": 649,
+  "currency": "INR",
+  "billingCycle": "monthly",
+  "startDate": "2026-12-01"
+}
+```
+
+Include the Bearer access token in the request header.
+
+## Automated Reminder System
+
+A daily cron job runs at **09:00 AM IST** and:
+
+1. Checks upcoming subscription renewals.
+2. Advances expired renewal dates according to the billing cycle.
+3. Sends reminder emails 7, 3, and 1 day before renewal.
+4. Tracks successfully sent reminders to prevent duplicates.
+
+## HTTP Status Codes
+
+| Code | Description |
+|---|---|
+| 200 | Request successful |
+| 201 | Resource created |
+| 400 | Invalid request or validation error |
+| 401 | Authentication failed |
+| 404 | Resource not found |
+| 500 | Internal server error |
+
+## Testing
+
+API endpoints can be tested using **Postman**.
+
+Test registration, login, access-token expiration, refresh-token flow, logout, protected subscription routes, and renewal reminders.
+
+## License
+
+This project is licensed under the [ISC License](./package.json).
