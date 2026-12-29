@@ -12,6 +12,25 @@ A Node.js and MongoDB REST API to manage recurring subscriptions, track monthly 
 
 Subscription Manager helps users organize recurring subscriptions, monitor monthly spending, and receive automated reminders before renewal dates.
 
+## Screenshots
+
+| Register | Login | Create subscription |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/register-user.png" width="260" alt="Register user"> | <img src="docs/screenshots/register-login.png" width="260" alt="Login user"> | <img src="docs/screenshots/create-subscription.png" width="260" alt="Create subscription"> |
+
+| Summary | Reminder email |
+| :---: | :---: |
+| <img src="docs/screenshots/summary.png" width="260" alt="Subscription summary"> | <img src="docs/screenshots/reminder-email.png" width="260" alt="Reminder email"> |
+
+<details>
+<summary>Duplicate reminder prevention (logs)</summary>
+
+<img src="docs/screenshots/duplicate-skip.png" width="600" alt="Duplicate reminder prevention logs">
+
+The first run sends the reminder; later runs skip it because remindersSent already contains 1.
+
+</details>
+
 ## Features
 
 - **Authentication:** User registration and login with bcrypt password hashing.
@@ -68,7 +87,10 @@ Subscription-Manager/
 │   └── errorHandler.js
 ├── .env.example
 ├── package.json
-└── server.js
+├── server.js
+├── docs/
+│   └── screenshots/
+└── README.md
 ```
 
 ## Getting Started
@@ -82,7 +104,7 @@ Subscription-Manager/
 ### Installation
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/Soninayanshree/Subscription-Manager
 cd Subscription-Manager
 npm install
 ```
@@ -198,6 +220,8 @@ A daily cron job runs at **09:00 AM IST** and:
 3. Sends reminder emails 7, 3, and 1 day before renewal.
 4. Tracks successfully sent reminders to prevent duplicates.
 
+Note: the job runs inside the server process, so the server must be running at 09:00 AM IST for reminders to be sent.
+
 ## HTTP Status Codes
 
 | Code | Description |
@@ -216,10 +240,10 @@ API endpoints can be tested using **Postman**.
 Test registration, login, access-token expiration, refresh-token flow, logout, protected subscription routes, and renewal reminders.
 
 ## Future Improvements
-- Refresh token rotation
+- Refresh token rotation with reuse detection
 - Rate limiting on login
 - Automated tests for date logic
-- Deployment
+- Deployment (SMTP is blocked on some free hosts, so an email API or scheduled workflow would be needed)
 
 ## License
 
