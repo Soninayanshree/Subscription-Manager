@@ -215,6 +215,12 @@ API endpoints can be tested using **Postman**.
 
 Test registration, login, access-token expiration, refresh-token flow, logout, protected subscription routes, and renewal reminders.
 
+## Future Improvements
+- Refresh token rotation
+- Rate limiting on login
+- Automated tests for date logic
+- Deployment
+
 ## License
 
 This project is licensed under the [ISC License](./package.json).
